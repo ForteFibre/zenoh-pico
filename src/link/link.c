@@ -16,6 +16,7 @@
 
 #include <stddef.h>
 
+#include "zenoh-pico/collections/string.h"
 #include "zenoh-pico/config.h"
 #include "zenoh-pico/link/config/raweth.h"
 #include "zenoh-pico/link/manager.h"
@@ -107,6 +108,11 @@ z_result_t _z_listen_link(_z_link_t *zl, const _z_string_t *locator) {
 #if Z_FEATURE_LINK_BLUETOOTH == 1
             if (_z_endpoint_bt_valid(&ep) == _Z_RES_OK) {
             ret = _z_new_link_bt(zl, ep);
+        } else
+#endif
+#if Z_FEATURE_LINK_CAN == 1
+            if (_z_endpoint_can_valid(&ep) == _Z_RES_OK) {
+            ret = _z_new_link_can(zl, ep);
         } else
 #endif
             if (_z_endpoint_raweth_valid(&ep) == _Z_RES_OK) {
@@ -232,6 +238,10 @@ const _z_sys_net_socket_t *_z_link_get_socket(const _z_link_t *link) {
 #if Z_FEATURE_RAWETH_TRANSPORT == 1
         case _Z_LINK_TYPE_RAWETH:
             return &link->_socket._raweth._sock;
+#endif
+#if Z_FEATURE_LINK_CAN == 1
+        case _Z_LINK_TYPE_CAN:
+            return &link->_socket._can._sock;
 #endif
         default:
             _Z_INFO("Unknown link type");

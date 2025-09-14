@@ -126,8 +126,13 @@ z_result_t _z_str_intmap_from_strn(_z_str_intmap_t *strint, const char *s, uint8
                 _z_str_intmap_insert(strint, key, p_value);
 
                 // Process next key value
-                start = _z_cptr_char_offset(p_value_end, 1);
-                curr_len -= _z_ptr_char_diff(start, s);
+                if (p_value_end != end) {
+                    start = _z_cptr_char_offset(p_value_end, 1);
+                    curr_len -= _z_ptr_char_diff(start, s);
+                } else {
+                    // Reached end of string
+                    curr_len = 0;
+                }
             } else {
                 _Z_ERROR_LOG(_Z_ERR_SYSTEM_OUT_OF_MEMORY);
                 ret = _Z_ERR_SYSTEM_OUT_OF_MEMORY;
